@@ -28,7 +28,7 @@ export const DEFAULT_LANDING = {
   // The smoke section uses the GIF animation (public/videos/second.gif),
   // scrubbed frame by frame by ScrubGif.
   scrollVideo: "/videos/up_down.mp4",
-  smokeVideo: "/videos/second.gif",
+  smokeVideo: "/videos/second.webm",
   // First frame of each video, shown instantly while the video loads.
   // The GIF needs no poster: its first frame is drawn as soon as the
   // first bytes arrive (the old second-poster.webp no longer matches it).
