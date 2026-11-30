@@ -658,6 +658,10 @@ body {
 .ckl-video--portrait {
   -webkit-mask-image: none;
   mask-image: none;
+  /* The encoded frame has a dark 1px column on its edges; once the video is
+     scaled up it reads as a thin black line running down the page. Trim it. */
+  -webkit-clip-path: inset(0 2px);
+  clip-path: inset(0 2px);
 }
 
 /* "Designed to last" + up/down video */
@@ -790,6 +794,15 @@ body {
   margin-top: clamp(40px, 6.6vw, 110px);
 }
 
+/* "Intentional" (1st) and "Ritualistic" (3rd) body copy — Figma:
+   Basically A Sans Serif, Regular 400, normal style */
+.ckl-story:nth-child(1) .ckl-copy,
+.ckl-story:nth-child(3) .ckl-copy {
+  font-family: var(--ckl-font-display);
+  font-weight: 400;
+  font-style: normal;
+}
+
 /* Phones & tablets: the smoke video is pinned full-screen behind the
    content and the text/photos scroll over it on the right, like the
    mobile frame in the Figma file. */
@@ -870,7 +883,10 @@ body {
   .ckl-stories__sticky .ckl-video {
   --ckl-smoke-scale: 1.8;        /* 1.25 = 25% bigger */
   height: 100%;
-  width: 100%;
+  /* Box hugs the video's own shape (no side letterboxing), so the
+     clip-path on .ckl-video--portrait lands on the frame's real edges */
+  width: auto;
+  max-width: 100%;
   object-fit: contain;
   object-position: 50% 50%;
   transform: scale(var(--ckl-smoke-scale));
@@ -1475,6 +1491,12 @@ body {
 }
 .ckl-p-ready p[data-ckl-in="skip"] {
   transition: none;
+}
+/* Landing sections with ShowAnimations = false (content.js): no fade */
+.ckl-p-ready .ckl-static p {
+  /* !important: the hidden-state rule above has a much higher specificity */
+  opacity: 1 !important;
+  transition: none !important;
 }
 
 /* Respect reduced motion: smooth-scroll buttons, parallax, the heading

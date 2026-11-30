@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import ScrubVideo from "./ScrubVideo";
 import ScrubGif from "./ScrubGif";
-import BlueprintReveal from "./BlueprintReveal";
+// import BlueprintReveal from "./BlueprintReveal"; // blueprint section hidden
 import ReviewsCarousel from "./ReviewsCarousel";
 import Stars from "./Stars";
 import { stickyProgress } from "./scroll";
@@ -16,7 +16,17 @@ import {
   DEFAULT_SAFETY_NOTE,
   DEFAULT_SPECS,
   resolveLanding,
+  ShowAnimations,
 } from "./content";
+
+// Headings from "Elevated Simplicity" down: animated, or plain text when
+// ShowAnimations is false (set in content.js)
+function SectionText({ children }) {
+  return ShowAnimations ? <RevealText>{children}</RevealText> : children;
+}
+// Added to those sections when ShowAnimations is false so their paragraphs
+// skip the fade-in (see ParagraphReveal.js and globals.css)
+const STATIC_CLASS = ShowAnimations ? "" : " ckl-static";
 
 const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || "USD";
 
@@ -333,7 +343,7 @@ function HeroPlaceholder({ message, isError }) {
 function IntroSection({ intro, video, poster }) {
   const trackRef = useRef(null);
   return (
-    <section ref={trackRef} className="ckl-pin ckl-pin--intro">
+    <section ref={trackRef} className={`ckl-pin ckl-pin--intro${STATIC_CLASS}`}>
       <div className="ckl-pin__stage ckl-intro">
         <div className="ckl-intro__video">
           <ScrubVideo
@@ -346,7 +356,7 @@ function IntroSection({ intro, video, poster }) {
           />
         </div>
         <div className="ckl-intro__copy">
-          <h2 className="ckl-display ckl-h1"><RevealText>{intro.title}</RevealText></h2>
+          <h2 className="ckl-display ckl-h1"><SectionText>{intro.title}</SectionText></h2>
           <p className="ckl-copy">{intro.text}</p>
         </div>
       </div>
@@ -370,7 +380,7 @@ function StoriesSection({ stories, video, poster }) {
   const trackRef = useRef(null);
   const ScrubMedia = isGif(video) ? ScrubGif : ScrubVideo;
   return (
-    <section ref={trackRef} className="ckl-stories">
+    <section ref={trackRef} className={`ckl-stories${STATIC_CLASS}`}>
       <div className="ckl-stories__media">
         <div className="ckl-stories__sticky">
           <ScrubMedia
@@ -402,7 +412,7 @@ function StoriesSection({ stories, video, poster }) {
                   ))}
                 </div>
               )}
-              <h2 className="ckl-display ckl-h1 ckl-right"><RevealText>{story.title}</RevealText></h2>
+              <h2 className="ckl-display ckl-h1 ckl-right"><SectionText>{story.title}</SectionText></h2>
               <p className="ckl-copy ckl-right">{story.text}</p>
             </article>
           );
@@ -417,7 +427,7 @@ function StoriesSection({ stories, video, poster }) {
 // ============================================================
 function OriginSection({ origin }) {
   return (
-    <section className="ckl-section ckl-origin">
+    <section className={`ckl-section ckl-origin${STATIC_CLASS}`}>
       {origin.image && (
         <ParallaxImage
           variant="float"
@@ -427,31 +437,32 @@ function OriginSection({ origin }) {
         />
       )}
       <div className="ckl-origin__copy">
-        <h2 className="ckl-display ckl-h1 ckl-right"><RevealText>{origin.title}</RevealText></h2>
+        <h2 className="ckl-display ckl-h1 ckl-right"><SectionText>{origin.title}</SectionText></h2>
         <p className="ckl-copy ckl-right">{origin.text}</p>
       </div>
     </section>
   );
 }
 
+// Hidden for now — uncomment to bring the blueprint section back
 // ============================================================
 // LAST SECTION — blueprint with the radial reveal
 // ============================================================
-function BlueprintSection({ blueprint }) {
-  return (
-    <section className="ckl-pin ckl-pin--blueprint">
-      <div className="ckl-pin__stage ckl-blueprint">
-        <div className="ckl-blueprint__copy">
-          <h2 className="ckl-display ckl-h1"><RevealText>{blueprint.title}</RevealText></h2>
-          <p className="ckl-copy">{blueprint.text}</p>
-        </div>
-        <div className="ckl-blueprint__art">
-          <BlueprintReveal src={blueprint.image} alt={blueprint.imageAlt || ""} />
-        </div>
-      </div>
-    </section>
-  );
-}
+// function BlueprintSection({ blueprint }) {
+//   return (
+//     <section className="ckl-pin ckl-pin--blueprint">
+//       <div className="ckl-pin__stage ckl-blueprint">
+//         <div className="ckl-blueprint__copy">
+//           <h2 className="ckl-display ckl-h1"><RevealText>{blueprint.title}</RevealText></h2>
+//           <p className="ckl-copy">{blueprint.text}</p>
+//         </div>
+//         <div className="ckl-blueprint__art">
+//           <BlueprintReveal src={blueprint.image} alt={blueprint.imageAlt || ""} />
+//         </div>
+//       </div>
+//     </section>
+//   );
+// }
 
 // ============================================================
 // PAGE
@@ -491,9 +502,11 @@ export default function ProductLanding({ product, loading, error }) {
         reviews={reviews}
         rating={Number(product?.rating || 0)}
         reviewCount={Number(product?.reviewCount || 0)}
+        animate={ShowAnimations}
       />
       <OriginSection origin={landing.origin} />
-      <BlueprintSection blueprint={landing.blueprint} />
+      {/* Blueprint section hidden for now */}
+      {/* <BlueprintSection blueprint={landing.blueprint} /> */}
     </main>
   );
 }

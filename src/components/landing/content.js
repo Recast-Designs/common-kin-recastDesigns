@@ -21,7 +21,15 @@ export const DEFAULT_SPECS = [
   { label: "Wood", value: "North American White Ash Wood" },
   { label: "Metal", value: "Polished, Folded, Aluminum" },
   { label: "Origin", value: "Seattle, Washington" },
+    { label: "Specs", value: "10 L x 3.9 x 2.5  " },
 ];
+
+// Text animations on the landing page, from "Elevated Simplicity" down
+// (Elevated Simplicity, the stories, Reviews, Handcrafted to Order).
+//   true  = headings rise in letter by letter, paragraphs fade in
+//   false = all those headings and paragraphs are shown plain, no animation
+// (Videos, the smoke scrub and photo parallax are not affected.)
+export const ShowAnimations = false;
 
 export const DEFAULT_LANDING = {
   // Scroll-scrubbed media (served from /public/videos).
@@ -46,20 +54,22 @@ export const DEFAULT_LANDING = {
   stories: [
     {
       title: "Intentional",
-      text: "the piece is designed around a singular mantra: everyday rituals deserve everyday beauty. Pairing a raw, organic wood with engineered metal, The Fold strikes a deliberate balance between natural warmth and industrial precision.",
+      text: "the piece is designed around a singular mantra: everyday rituals deserve everyday beauty.",
       images: [],
     },
     {
       title: "Enduring",
-      text: "common materials like wood and metal patina and wear in a way that makes the object uniquely yours. the ash may fall, the stick may burn, but honest materials last the test of time.",
+      text: "the piece is designed around a singular mantra: everyday rituals deserve everyday beauty. ",
       images: [
-        { src: "/images/meditative-1.webp", alt: "Incense holder on a low wooden table" },
+        // Video in place of meditative-1.webp — muted, plays when scrolled
+        // into view and restarts each time it comes back (see parallax.js)
+        { src: "/videos/third.mp4", alt: "Incense holder on a low wooden table" },
         { src: "/images/meditative-2.webp", alt: "Incense holder on a sunlit shelf" },
       ],
     },
     {
       title: "Ritualistic",
-      text: "The line of ash serves as a fragile artifact of the last hour. It is your visual proof of taking a moment to pause. When you are ready for the next pause, simply tilt the aluminum tray, release the ash, and transform The Fold back into an empty vessel, ready to hold the next moment.",
+      text: "common materials like wood and metal patina and wear in a way that makes the object uniquely yours.",
       images: [{ src: "/images/human.webp", alt: "Brass incense holder on a bedside table" }],
     },
   ],
@@ -67,18 +77,20 @@ export const DEFAULT_LANDING = {
   // "Handcrafted to Order"
   origin: {
     title: "Handcrafted\nto Order",
-    text: "Every Fold holder is handmade and born in Seattle, where we source the wood and partner with local craftsmen. Each wood block is sanded, stained, and personally packed by us to ensure the final piece feels deeply intentional. The result is a common object built for you, by human hands.",
-    image: "/images/oregon-beginning-cropped.png",
+    text: "Each wood block is sanded, stained, and personally packed by us to ensure the final piece feels deeply intentional.",
+    image: "/images/Object.png",
     imageAlt: "Common Kin box beside a flower vase",
   },
 
-  // Last section — blueprint with the radial reveal
-  blueprint: {
-    title: "Considered\nby Design",
-    text: "A study in form, function, and material. Each line serves a purpose, bringing together two simple materials to create an object designed to hold space for a moment of pause.",
-    image: "/images/blueprint.webp",
-    imageAlt: "Technical drawing of the incense burner and tray",
-  },
+  // Last section — blueprint with the radial reveal (hidden for now;
+  // uncomment this block, the line in resolveLanding below and the
+  // BlueprintSection in ProductLanding.js to bring it back)
+  // blueprint: {
+  //   title: "Considered\nby Design",
+  //   text: "A study in form, function, and material. Each line serves a purpose, bringing together two simple materials to create an object designed to hold space for a moment of pause.",
+  //   image: "/images/blueprint.webp",
+  //   imageAlt: "Technical drawing of the incense burner and tray",
+  // },
 };
 
 // Shallow-merge the Firestore `landing` object over the defaults,
@@ -101,6 +113,6 @@ export function resolveLanding(landing) {
         ? src.stories.map((s) => ({ images: [], ...s }))
         : DEFAULT_LANDING.stories,
     origin: { ...DEFAULT_LANDING.origin, ...(src.origin || {}) },
-    blueprint: { ...DEFAULT_LANDING.blueprint, ...(src.blueprint || {}) },
+    // blueprint: { ...DEFAULT_LANDING.blueprint, ...(src.blueprint || {}) },
   };
 }

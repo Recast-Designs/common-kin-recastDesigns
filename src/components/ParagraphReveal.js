@@ -19,7 +19,8 @@ import { useEffect } from "react";
 
 const READY = "ckl-p-ready"; // paragraphs hidden until they're revealed
 const LIVE = "ckl-p-live"; // the observers below are running
-const SKIP = ".ckl-footer__title, .text-red-600, .text-emerald-700, .ckl-error";
+// .ckl-static p = landing sections shown without animation (ShowAnimations = false)
+const SKIP = ".ckl-footer__title, .text-red-600, .text-emerald-700, .ckl-error, .ckl-static p";
 const MAX_STAGGER = 5; // data-ckl-in="0" … "5" (delays in globals.css)
 
 // Runs before the first paint (like the theme script) so paragraphs never

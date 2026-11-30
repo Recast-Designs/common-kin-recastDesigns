@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { clamp, headerOffset, useScrollFrame } from "./scroll";
 
 // ============================================================
@@ -131,6 +131,14 @@ export default function ParallaxImage({
     );
   }
 
+  if (isVideoSrc(src)) {
+    return (
+      <div ref={ref} className={`ckl-px ${className}`.trim()}>
+        <InViewVideo src={src} label={alt} className={`ckl-px__img ${imgClassName}`.trim()} />
+      </div>
+    );
+  }
+
   return (
     <div ref={ref} className={`ckl-px ${className}`.trim()}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,6 +150,70 @@ export default function ParallaxImage({
         {...imgProps}
       />
     </div>
+  );
+}
+
+// ============================================================
+// Video inside a parallax frame (e.g. /videos/third.mp4)
+//   - always muted, no controls
+//   - plays once it is well on screen
+//   - when it leaves the screen it rewinds, so the next time it scrolls
+//     into view (in either direction) it plays again from the start
+// ============================================================
+export const isVideoSrc = (url) =>
+  typeof url === "string" && /\.(mp4|webm|mov|m4v)(?:$|[?#])/i.test(url);
+
+const PLAY_RATIO = 0.35; // how much of the frame must be visible to start
+
+function InViewVideo({ src, label, className }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    // Set the property too: React doesn't always reflect `muted` to the DOM,
+    // and browsers only allow programmatic play() on muted videos
+    video.muted = true;
+    video.defaultMuted = true;
+
+    if (typeof IntersectionObserver === "undefined") {
+      video.play().catch(() => {});
+      return undefined;
+    }
+
+    let armed = true; // ready to play from the start on the next entry
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          // Fully off screen: stop and rewind for the next time
+          video.pause();
+          try {
+            video.currentTime = 0;
+          } catch {}
+          armed = true;
+        } else if (armed && entry.intersectionRatio >= PLAY_RATIO) {
+          armed = false;
+          video.play().catch(() => {});
+        }
+      },
+      { threshold: [0, PLAY_RATIO] }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      className={className}
+      muted
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      disableRemotePlayback
+      aria-label={label || undefined}
+    />
   );
 }
 

@@ -21,7 +21,13 @@ function Arrow({ direction }) {
 
 // Horizontally scrolling review cards: arrow buttons, swipe/trackpad,
 // mouse drag, and the keyboard arrows once the row is focused.
-export default function ReviewsCarousel({ reviews, rating, reviewCount }) {
+// animate = false (ShowAnimations in content.js) shows the heading, names and
+// review text plain, with no reveal or fade-in
+function Heading({ animate, children }) {
+  return animate ? <RevealText>{children}</RevealText> : children;
+}
+
+export default function ReviewsCarousel({ reviews, rating, reviewCount, animate = true }) {
   const trackRef = useRef(null);
   const drag = useRef(null);
   const [edges, setEdges] = useState({ atStart: true, atEnd: false });
@@ -88,10 +94,10 @@ export default function ReviewsCarousel({ reviews, rating, reviewCount }) {
   const count = reviewCount || reviews.length;
 
   return (
-    <section id="reviews" className="ckl-section ckl-reviews" aria-label="Customer reviews">
+    <section id="reviews" className={`ckl-section ckl-reviews${animate ? "" : " ckl-static"}`} aria-label="Customer reviews">
       <div className="ckl-reviews__head">
         <div className="flex flex-col gap-2">
-          <h2 className="ckl-display ckl-h3"><RevealText>Reviews</RevealText></h2>
+          <h2 className="ckl-display ckl-h3"><Heading animate={animate}>Reviews</Heading></h2>
           <div className="flex items-center gap-2">
             <Stars value={rating || 5} />
             <span className="ckl-meta">
@@ -145,7 +151,7 @@ export default function ReviewsCarousel({ reviews, rating, reviewCount }) {
                 <span aria-hidden="true">”</span>
               </p>
               <div className="ckl-review__by">
-                <p className="ckl-display ckl-h3"><RevealText>{review.name || "Verified buyer"}</RevealText></p>
+                <p className="ckl-display ckl-h3"><Heading animate={animate}>{review.name || "Verified buyer"}</Heading></p>
                 <div className="ckl-review__rating">
                   <Stars value={review.rating ?? 5} />
                   {meta && <span className="ckl-meta">{meta}</span>}
